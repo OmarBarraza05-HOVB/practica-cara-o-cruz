@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cara o Doble P</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(0, 120, 60, 0.2), transparent 35%),
+        linear-gradient(135deg, #ffffff 0%, #f4f8f5 45%, #007a3d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #063b20;
+      overflow: hidden;
+    }
+
+    .contenedor {
+      width: 92%;
+      max-width: 470px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 32px 26px;
+      border-radius: 18px;
+      border: 3px solid #007a3d;
+      box-shadow: 0 18px 45px rgba(0, 80, 40, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 38px;
+      color: #007a3d;
+    }
+
+    .subtitulo {
+      margin: 10px 0 25px;
+      font-size: 16px;
+      color: #315743;
+    }
+
+    .zona-moneda {
+      perspective: 1000px;
+      margin: 20px auto;
+      width: 230px;
+      height: 230px;
+    }
+
+    .moneda {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s ease;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .moneda img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 6px solid #d4af37;
+      position: absolute;
+      top: 0;
+      left: 0;
+      backface-visibility: hidden;
+      background: white;
+    }
+
+    .cara {
+      transform: rotateY(0deg);
+    }
+
+    .cruz {
+      transform: rotateY(180deg);
+    }
+
+    .mostrar-cruz {
+      transform: rotateY(180deg);
+    }
+
+    .lanzando {
+      animation: lanzar 3s ease-in-out;
+    }
+
+    @keyframes lanzar {
+      0% {
+        transform: rotateY(0deg) translateY(0) scale(1);
+      }
+
+      20% {
+        transform: rotateY(720deg) translateY(-70px) scale(1.08);
+      }
+
+      45% {
+        transform: rotateY(1440deg) translateY(0) scale(1);
+      }
+
+      70% {
+        transform: rotateY(2160deg) translateY(-45px) scale(1.04);
+      }
+
+      100% {
+        transform: rotateY(2880deg) translateY(0) scale(1);
+      }
+    }
+
+    button {
+      margin-top: 18px;
+      background: #007a3d;
+      color: white;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 122, 61, 0.35);
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #00994d;
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #resultado {
+      margin-top: 22px;
+      min-height: 34px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #007a3d;
+    }
+
+    .nota {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #557263;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenedor">
+    <h1>Cara o Doble P</h1>
+    <p class="subtitulo">Lanza la moneda y deja que decida la suerte.</p>
+
+    <div class="zona-moneda">
+      <div id="moneda" class="moneda">
+        <img class="cara" src="cara.jpeg" alt="Cara de la moneda">
+        <img class="cruz" src="cruz.jpeg" alt="Cruz de la moneda">
+      </div>
+    </div>
+
+    <button id="boton" onclick="lanzarMoneda()">Lanzar Moneda</button>
+
+    <div id="resultado">Haz clic en la página para activar la música</div>
+    <div class="nota">La música AFK vuelve después del resultado</div>
+  </main>
+
+  <audio id="musicaAFK" src="musica mientras este AFK la pagina.mp3" loop></audio>
+  <audio id="sonidoLanzamiento" src="Sonido del lanzamiento de la moneda.mp3"></audio>
+  <audio id="sonidoCara" src="Sonido si sale cara.mp3"></audio>
+  <audio id="sonidoCruz" src="Sonido si sale Cruz.mp3"></audio>
+
+  <script>
+    const musicaAFK = document.getElementById("musicaAFK");
+    const sonidoLanzamiento = document.getElementById("sonidoLanzamiento");
+    const sonidoCara = document.getElementById("sonidoCara");
+    const sonidoCruz = document.getElementById("sonidoCruz");
+
+    const tiempoLanzamiento = 3000;
+
+    let musicaActivada = false;
+    let monedaEnMovimiento = false;
+
+    function iniciarMusicaAFK() {
+      if (!musicaActivada && !monedaEnMovimiento) {
+        musicaAFK.volume = 0.35;
+        musicaAFK.play().catch(() => {});
+        musicaActivada = true;
+      }
+    }
+
+    document.addEventListener("click", iniciarMusicaAFK);
+    document.addEventListener("keydown", iniciarMusicaAFK);
+
+    function detenerAudio(audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
+    function reproducirAudio(audio) {
+      detenerAudio(audio);
+      audio.play().catch(() => {});
+    }
+
+    function volverMusicaAFK() {
+      if (!monedaEnMovimiento) {
+        musicaAFK.volume = 0.35;
+        musicaAFK.play().catch(() => {});
+      }
+    }
+
+    sonidoCara.addEventListener("ended", volverMusicaAFK);
+    sonidoCruz.addEventListener("ended", volverMusicaAFK);
+
+    function lanzarMoneda() {
+      const moneda = document.getElementById("moneda");
+      const resultado = document.getElementById("resultado");
+      const boton = document.getElementById("boton");
+
+      monedaEnMovimiento = true;
+      musicaActivada = true;
+
+      boton.disabled = true;
+      resultado.textContent = "Lanzando...";
+
+      detenerAudio(musicaAFK);
+      detenerAudio(sonidoCara);
+      detenerAudio(sonidoCruz);
+      reproducirAudio(sonidoLanzamiento);
+
+      moneda.classList.remove("lanzando", "mostrar-cruz");
+      void moneda.offsetWidth;
+      moneda.classList.add("lanzando");
+
+      setTimeout(() => {
+        const salioCara = Math.random() < 0.5;
+
+        moneda.classList.remove("lanzando");
+        detenerAudio(sonidoLanzamiento);
+
+        if (salioCara) {
+          moneda.classList.remove("mostrar-cruz");
+          resultado.textContent = "Salió Cara";
+          reproducirAudio(sonidoCara);
+        } else {
+          moneda.classList.add("mostrar-cruz");
+          resultado.textContent = "Salió Cruz";
+          reproducirAudio(sonidoCruz);
+        }
+
+        boton.disabled = false;
+        monedaEnMovimiento = false;
+      }, tiempoLanzamiento);
+    }
+  </script>
+</body>
+</html>
